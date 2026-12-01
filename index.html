@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Revenue — AI-Powered CRM for Every Business</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1faf7;
+      --ink: #0b2a3b;
+      --mut: #506b78;
+      --ln: #d3e6e1;
+      --t: #0e9f8e;
+      --t-dark: #08705f;
+      --b: #1d6fe0;
+      --c: #ff7a59;
+      --sh: 0 12px 32px rgba(11, 42, 59, 0.08);
+
+      /* Row Health States */
+      --row-green-bg: #eefbf5;
+      --row-green-hover: #e1f7ed;
+      --row-green-border: #0e9f8e;
+
+      --row-yellow-bg: #fffbeb;
+      --row-yellow-hover: #fef3c7;
+      --row-yellow-border: #d97706;
+
+      --row-red-bg: #fef2f2;
+      --row-red-hover: #fee2e2;
+      --row-red-border: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+    body {
+      background: linear-gradient(180deg, #f1faf7, #eaf4ff 50%, #f1faf7);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 { font-weight: 800; letter-spacing: -0.025em; line-height: 1.12; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
+    .mono { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, var(--t), var(--b));
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(14, 159, 142, 0.35); }
+    .btn.o { background: #fff; color: var(--ink); border: 1px solid var(--ln); box-shadow: none; }
+    .btn.o:hover { border-color: var(--ink); background: #f8fbfa; }
+    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
+
+    /* Marketing Navbar */
+    nav.top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 12px 5vw;
+      background: rgba(241, 250, 247, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--ln);
+    }
+    .logo {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-right: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #0b2a3b, #0e9f8e);
+      color: #7ff0d8;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(14, 159, 142, 0.3);
+    }
+    .logo b { color: var(--t); }
+    nav.top-nav a.l { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; display: none; }
+    @media (min-width: 900px) { nav.top-nav a.l { display: inline; } }
+    #na { display: flex; gap: 10px; }
+
+    /* Hero + 3D Globe + Dust Canvas */
+    .hero { height: 210vh; }
+    .pin {
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 5vw;
+      overflow: hidden;
+    }
+    .pin:before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 18% 30%, rgba(255, 122, 89, 0.22), transparent 38%),
+        radial-gradient(circle at 82% 22%, rgba(29, 111, 224, 0.25), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(14, 159, 142, 0.28), transparent 45%);
+      animation: au 14s ease-in-out infinite alternate;
+    }
+    @keyframes au { to { transform: translate(4%, 3%) rotate(8deg) scale(1.1); } }
+    h1#h1 { font-size: clamp(34px, 5.6vw, 72px); max-width: 17ch; position: relative; z-index: 2; }
+    h1#h1.dust { color: transparent; }
+    #cv, #gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #cv { z-index: 3; }
+    .wd { display: inline-block; margin-right: 0.22em; }
+    .sub { max-width: 56ch; color: var(--mut); font-size: 17px; margin: 20px auto; position: relative; z-index: 2; }
+    .cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 2; }
+    .trust { font-size: 13px; color: var(--mut); margin-top: 16px; position: relative; z-index: 2; }
+
+    /* Sections & 3D Tilt Cards */
+    section.mkt { padding: 60px 5vw; }
+    .hd { text-align: center; max-width: 720px; margin: 0 auto 32px; }
+    .hd h2 {
+      font-size: clamp(26px, 3.6vw, 42px);
+      background: linear-gradient(90deg, var(--ink), var(--t) 70%, var(--b));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hd p { color: var(--mut); margin: 10px 0 0; }
+    .rv { opacity: 0; transform: perspective(900px) rotateX(14deg) translateY(30px); transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .rv.in { opacity: 1; transform: none; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); max-width: 1100px; margin: 0 auto; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--ln);
+      border-top: 3px solid var(--t);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--sh);
+      text-align: left;
+      transition: transform 0.15s;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 6px; }
+    .card p { color: var(--mut); margin: 0; }
+    .pi { font-size: 30px; margin-bottom: 8px; }
+    .pb { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+    .dkb {
+      background: linear-gradient(135deg, #0b2a3b, #0f4c5c 55%, #1d6fe0);
+      margin: 20px 3vw;
+      border-radius: 28px;
+      color: #cfe6ec;
+      padding: 44px 5vw;
+    }
+    .st { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; text-align: center; max-width: 900px; margin: 0 auto; }
+    .st b { font: 800 38px 'Plus Jakarta Sans'; display: block; color: #7ff0d8; }
+
+    /* Pricing */
+    .bar { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 0 auto 24px; }
+    .seg { display: inline-flex; border: 1px solid var(--ln); border-radius: 99px; padding: 4px; background: #fff; }
+    .seg button { background: none; border: 0; color: var(--mut); padding: 7px 16px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+    .seg .a { background: var(--ink); color: #fff; }
+    .sw { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .sw button { background: none; border: 0; color: var(--mut); font-weight: 600; padding: 0; }
+    .sw .a { color: var(--t); }
+    .knob { width: 42px; height: 24px; border-radius: 99px; background: var(--t) !important; position: relative; }
+    .knob:after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.25s; }
+    .knob.y:after { transform: translateX(18px); }
+    .yb { text-align: center; margin: 0 auto 22px; display: block; width: max-content; padding: 6px 14px; border-radius: 99px; background: #fff; border: 1px solid var(--ln); color: var(--mut); font-weight: 700; font-size: 13px; }
+    .yb.on { background: linear-gradient(135deg, #ffd36b, #ffa63d); color: #5a3b00; border: 0; }
+    .yb.pop { animation: stamp 0.6s cubic-bezier(0.2, 1.6, 0.3, 1); }
+    @keyframes stamp { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } }
+    .price { cursor: pointer; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
+    .price .btn { margin-top: auto; }
+    .price.sel { border-color: var(--t); box-shadow: 0 0 0 2px var(--t), 0 22px 50px rgba(14, 159, 142, 0.25); transform: translateY(-6px); animation: selp 0.6s cubic-bezier(0.2, 1.4, 0.3, 1); }
+    .price.dim { opacity: 0.7; transform: scale(0.97); }
+    @keyframes selp { from { transform: scale(0.93) rotateX(14deg); } }
+    .price.sel:after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.8) 50%, transparent 60%); transform: translateX(-120%); animation: shine 1s 0.15s forwards; pointer-events: none; }
+    @keyframes shine { to { transform: translateX(120%); } }
+    .amt { font: 800 36px 'Plus Jakarta Sans'; }
+    .amt small { font: 500 13px 'Plus Jakarta Sans'; color: var(--mut); }
+    .price ul { padding-left: 18px; margin: 0; color: var(--mut); }
+    .tag { font-size: 11px; color: var(--c); font-weight: 800; }
+    .co { position: fixed; z-index: 70; pointer-events: none; font-weight: 800; color: #f5a524; animation: co 1s ease-out forwards; }
+    @keyframes co { to { transform: translate(var(--x), var(--y)) rotate(360deg); opacity: 0; } }
+
+    details { background: #fff; border: 1px solid var(--ln); border-radius: 12px; padding: 14px 18px; margin: 10px auto 0; max-width: 720px; text-align: left; }
+    summary { font-weight: 700; cursor: pointer; }
+    details p { color: var(--mut); margin: 8px 0 0; }
+
+    /* Forms & Modals */
+    label { display: block; font-weight: 600; font-size: 13px; margin: 10px 0 4px; }
+    input, textarea, select { width: 100%; padding: 9px 12px; border: 1px solid var(--ln); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 13.5px; }
+    input:focus, textarea:focus, select:focus { border-color: var(--t); outline: none; box-shadow: 0 0 0 3px rgba(14, 159, 142, 0.15); }
+    .err { color: #d6453d; font-size: 13px; min-height: 18px; margin-top: 6px; }
+    .note { font-size: 12px; color: var(--mut); margin-top: 10px; }
+    .fm { max-width: 520px; margin: 0 auto; text-align: left; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    .brand { float: right; color: var(--t); font-weight: 800; }
+
+    footer { text-align: center; padding: 44px 5vw; border-top: 1px solid var(--ln); color: var(--mut); font-size: 13px; }
+    footer .logo { margin: 0; color: var(--ink); justify-content: center; }
+    footer p { margin: 8px 0; }
+    .fl { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+    .fl a { color: var(--mut); text-decoration: none; font-weight: 600; }
+
+    .ov { position: fixed; inset: 0; background: rgba(11, 42, 59, 0.6); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+    .ov.s { display: flex; }
+    .mod { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; position: relative; animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); box-shadow: 0 24px 60px rgba(11, 42, 59, 0.25); }
+    .mod.w { max-width: 820px; }
+    @keyframes pop { from { opacity: 0; transform: perspective(800px) rotateX(14deg) scale(0.93); } }
+    .x { position: absolute; right: 16px; top: 10px; background: none; border: 0; font-size: 26px; color: var(--ink); }
+    .tabs { display: flex; gap: 8px; margin: 12px 0; }
+    .tabs button { flex: 1; padding: 8px; border: 1px solid var(--ln); background: none; color: var(--ink); border-radius: 10px; font-weight: 600; }
+    .tabs .a { background: var(--ink); color: #fff; }
+    .g { width: 100%; background: #fff; color: #3c4043; border: 1px solid #dadce0; border-radius: 10px; padding: 10px; font-weight: 600; margin-bottom: 10px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+
+    /* 3D Flip Card Checkout */
+    .pay { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+    .cc { perspective: 900px; height: 180px; max-width: 330px; margin: 14px 0; }
+    .cci { position: relative; width: 100%; height: 100%; transition: transform 0.7s; transform-style: preserve-3d; }
+    .cci.f { transform: rotateY(180deg); }
+    .cf, .cb { position: absolute; inset: 0; border-radius: 16px; padding: 20px; color: #fff; backface-visibility: hidden; background: linear-gradient(135deg, #0b2a3b, #0e9f8e 65%, #1d6fe0); box-shadow: 0 18px 40px rgba(14, 159, 142, 0.35); }
+    .cb { transform: rotateY(180deg); padding: 0; }
+    .cf .n { font: 600 18px ui-monospace, monospace; letter-spacing: 0.08em; margin-top: 42px; }
+    .cf .m { display: flex; justify-content: space-between; margin-top: 20px; font-size: 13px; }
+    .cf .bd { position: absolute; right: 20px; top: 18px; font-weight: 800; }
+    .cb .sk { background: #06161f; height: 38px; margin-top: 24px; }
+    .cb .sg { background: #fff; color: #111; margin: 18px 20px; padding: 6px 10px; text-align: right; border-radius: 4px; font-family: ui-monospace, monospace; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chips span { border: 1px solid var(--ln); border-radius: 8px; padding: 4px 10px; font-weight: 700; font-size: 12px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 10px; display: none; z-index: 80; max-width: 90vw; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+
+    /* ==========================================================================
+       CRM WORKSPACE (Fused Relay Engine + Revenue Aesthetic)
+       ========================================================================== */
+    #app { display: none; min-height: 100vh; background: #f2f7f9; }
+    #app.on { display: flex; }
+
+    #sb {
+      width: 240px;
+      background: linear-gradient(180deg, #0b2a3b, #0f4c5c);
+      color: #cfe6ec;
+      padding: 18px 12px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #sb.collapsed { display: none; }
+    #sb .logo { color: #fff; padding: 0 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 12px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+    #sb button.nav-btn {
+      background: none;
+      border: 0;
+      color: #cfe6ec;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s, color 0.15s;
+    }
+    #sb button.nav-btn.a, #sb button.nav-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .count-tag { background: #ff7a59; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+
+    .sb-footer {
+      background: rgba(6, 22, 31, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+    }
+    .summary-line { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; color: #9fc4ce; }
+    .summary-line strong { color: #7ff0d8; font-weight: 700; }
+
+    #main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    #top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      background: #fff;
+      border-bottom: 1px solid var(--ln);
+      flex-wrap: wrap;
+    }
+    .pill-status { background: #e6f6f2; color: var(--t-dark); font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 99px; margin-right: auto; }
+    #mn { padding: 24px; max-width: 1320px; width: 100%; }
+    #mn h2 { color: var(--ink); font-size: 24px; margin-bottom: 4px; }
+    .mu { color: var(--mut); margin: 0 0 18px; font-size: 14px; }
+
+    /* KPI Cards */
+    .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kp div { background: #fff; border: 1px solid var(--ln); border-radius: 14px; padding: 16px 18px; color: var(--mut); font-size: 13px; box-shadow: 0 4px 14px rgba(11, 42, 59, 0.04); }
+    .kp b { display: block; font-size: 28px; color: var(--ink); margin-top: 2px; }
+    .kp b.green { color: var(--t); }
+    .kp b.red { color: #dc2626; }
+
+    .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .cd { background: #fff; border: 1px solid var(--ln); border-radius: 14px; padding: 18px; box-shadow: 0 4px 14px rgba(11, 42, 59, 0.04); }
+    .cd h4 { margin-bottom: 12px; font-size: 15px; }
+
+    /* Bar Chart */
+    .ch { display: flex; gap: 12px; align-items: flex-end; height: 170px; padding-top: 16px; }
+    .ch div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 11.5px; color: var(--mut); text-align: center; font-weight: 600; }
+    .ch s { display: block; width: 100%; max-width: 48px; background: linear-gradient(180deg, var(--t), var(--b)); border-radius: 8px 8px 0 0; min-height: 6px; text-decoration: none; margin: 6px 0; transition: height 0.3s; }
+    .ch em { font-style: normal; font-weight: 800; color: var(--ink); font-size: 13px; }
+
+    /* Airtable-Style Grid & Excel Import */
+    .airtable-shell { background: #fff; border: 1px solid var(--ln); border-radius: 14px; padding: 14px; box-shadow: 0 4px 14px rgba(11, 42, 59, 0.04); }
+    .airtable-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .dropzone {
+      flex: 1;
+      min-width: 260px;
+      background: #f4faf8;
+      border: 1.5px dashed var(--t);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--mut);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .dropzone strong { color: var(--t-dark); }
+    .dropzone:hover, .dropzone.drag { background: #e2f6f0; }
+    .grid-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .search-bar input { max-width: 340px; }
+
+    .tw { overflow-x: auto; border: 1px solid var(--ln); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--ln); border-right: 1px solid #edf3f5; font-size: 13px; white-space: nowrap; }
+    th:last-child, td:last-child { border-right: none; }
+    th { background: #f4f8fb; color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Full Row Health Colors */
+    tr.row-green td { background-color: var(--row-green-bg); }
+    tr.row-green td:first-child { box-shadow: inset 4px 0 0 var(--row-green-border); }
+    tr.row-green:hover td { background-color: var(--row-green-hover); }
+
+    tr.row-yellow td { background-color: var(--row-yellow-bg); }
+    tr.row-yellow td:first-child { box-shadow: inset 4px 0 0 var(--row-yellow-border); }
+    tr.row-yellow:hover td { background-color: var(--row-yellow-hover); }
+
+    tr.row-red td { background-color: var(--row-red-bg); }
+    tr.row-red td:first-child { box-shadow: inset 4px 0 0 var(--row-red-border); }
+    tr.row-red:hover td { background-color: var(--row-red-hover); }
+
+    .cell-edit { cursor: text; border-radius: 4px; padding: 2px 5px; outline: none; display: inline-block; min-width: 24px; }
+    .cell-edit:focus { background: #fff; box-shadow: 0 0 0 2px var(--t); }
+    .cell-sub { color: var(--mut); font-size: 11.5px; margin-top: 2px; }
+    .tag-pill { display: inline-block; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--ln); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+    td select.stage-sel { width: auto; padding: 4px 8px; font-size: 12px; font-weight: 600; border-radius: 6px; }
+    .actions { display: flex; gap: 5px; }
+    .act-btn { background: #fff; border: 1px solid var(--ln); border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--ink); text-decoration: none; cursor: pointer; }
+    .act-btn:hover { border-color: var(--ink); background: #f4f8fb; }
+    .act-btn.wa { color: #08705f; border-color: #a7e3d4; background: #eefbf7; }
+    .act-btn.del { color: #dc2626; }
+
+    .airtable-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; margin-top: 10px; font-size: 12px; color: var(--mut); flex-wrap: wrap; gap: 8px; }
+
+    /* Kanban Board */
+    .kan { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+    .col { background: #e8f1f5; border: 1px solid var(--ln); border-radius: 12px; padding: 10px; min-height: 360px; }
+    .col h4 { font-size: 13px; color: var(--ink); margin-bottom: 10px; display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid var(--ln); }
+    .dl { background: #fff; border: 1px solid var(--ln); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: grab; font-size: 13px; font-weight: 700; box-shadow: 0 3px 10px rgba(11, 42, 59, 0.05); }
+    .dl.card-green { border-left: 4px solid var(--row-green-border); }
+    .dl.card-yellow { border-left: 4px solid var(--row-yellow-border); background: var(--row-yellow-bg); }
+    .dl.card-red { border-left: 4px solid var(--row-red-border); background: var(--row-red-bg); }
+    .dl small { display: block; color: var(--mut); font-weight: 500; margin-top: 3px; }
+    .dl-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--t-dark); }
+
+    /* Follow-Up Strip & Tasks */
+    .info-strip { background: #fff; border: 1px solid var(--ln); border-left: 4px solid var(--t); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; color: var(--mut); }
+    .tk { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--ln); font-weight: 500; font-size: 13.5px; }
+    .tk input { width: auto; }
+    .tk.d span { text-decoration: line-through; color: var(--mut); }
+    .tk .ic { margin-left: auto; background: none; border: 0; color: var(--mut); }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    @media (max-width: 820px) {
+      #app.on { flex-direction: column; }
+      #sb { width: 100%; padding: 12px; }
+      .sb-nav { flex-direction: row; overflow-x: auto; }
+      .sb-footer { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rv { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       MARKETING LANDING PAGE (3D GLOBE + PARTICLE HERO + PRICING + CHECKOUT)
+       ======================================================================== -->
+  <div id="site">
+    <nav class="top-nav">
+      <span class="logo"><span class="logo-mark">R</span>Revenue<b>.</b></span>
+      <a class="l" href="#product">Product</a>
+      <a class="l" href="#products">Our CRMs</a>
+      <a class="l" href="#pricing">Pricing</a>
+      <a class="l" href="#about">About</a>
+      <a class="l" href="#contact">Contact</a>
+      <div id="na"></div>
+    </nav>
+
+    <div class="hero" id="hero">
+      <div class="pin">
+        <canvas id="gl"></canvas>
+        <canvas id="cv"></canvas>
+        <h1 id="h1">One AI system CRM</h1>
+        <p class="sub" id="sub">Revenue builds industry-ready CRMs that capture leads, import spreadsheets in one click, flag 48h+ silent deals automatically, and track every dollar of revenue and commission.</p>
+        <div class="cta" id="cta">
+          <button class="btn" onclick="openAuth('up')">Start 30-day free trial</button>
+          <button class="btn o" onclick="demoOn('estate')">Launch Live Workspace</button>
+        </div>
+        <p class="trust" id="trust">No card needed. 30-day free trial. Cancel anytime.</p>
+      </div>
+    </div>
+
+    <section class="mkt" id="product">
+      <div class="hd rv">
+        <h2>Everything you need to turn leads into closed revenue</h2>
+        <p>Spreadsheet speed meets automated follow-up alerts—built for lean SMB sales teams.</p>
+      </div>
+      <div class="grid">
+        <div class="card rv">
+          <h3>48h &amp; 72h Silence Alerts</h3>
+          <p>Leads inactive for 48h turn yellow; 72h+ turn red. One-click WhatsApp or Email nudges reset the clock to 0h.</p>
+        </div>
+        <div class="card rv">
+          <h3>Excel &amp; CSV Sync + Inline Edit</h3>
+          <p>Drag and drop your existing sheets, add custom columns on the fly, click any cell to edit, and export back to .xlsx.</p>
+        </div>
+        <div class="card rv">
+          <h3>Visual Drag-and-Drop Pipeline</h3>
+          <p>Move deals across stages on a live Kanban board that automatically creates follow-up tasks as leads advance.</p>
+        </div>
+        <div class="card rv">
+          <h3>Live Commission &amp; Team Ledger</h3>
+          <p>Track deal value, rep commission percentages, closed-won revenue, and individual team leaderboards in real time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dkb">
+      <div class="st">
+        <div><b>3 CRMs</b>ready for your industry</div>
+        <div><b>48h/72h</b>silence radar</div>
+        <div><b>1-Click</b>Excel &amp; WhatsApp</div>
+        <div><b>30 days</b>free, no card</div>
+      </div>
+    </section>
+
+    <section class="mkt" id="products">
+      <div class="hd rv">
+        <h2>Our CRMs</h2>
+        <p>Pick the workspace tailored for your industry—complete with sample leads, custom stages, and automated follow-ups.</p>
+      </div>
+      <div class="grid">
+        <div class="card rv">
+          <div class="pi">🏠</div>
+          <h3>Revenue Estate</h3>
+          <p>For real estate agencies and property dealers. Track buyer/tenant inquiries, site viewings, offers, and rep commissions.</p>
+          <div class="pb">
+            <button class="btn" onclick="demoOn('estate')">Try live demo</button>
+            <button class="btn o" onclick="startT('estate')">Start free trial</button>
+          </div>
+        </div>
+        <div class="card rv">
+          <div class="pi">🩺</div>
+          <h3>Revenue Health</h3>
+          <p>For clinics, dental practices and diagnostic centres. Track patient inquiries, appointments, and post-visit care.</p>
+          <div class="pb">
+            <button class="btn" onclick="demoOn('health')">Try live demo</button>
+            <button class="btn o" onclick="startT('health')">Start free trial</button>
+          </div>
+        </div>
+        <div class="card rv">
+          <div class="pi">🛍️</div>
+          <h3>Revenue Retail</h3>
+          <p>For shops, wholesalers and B2B suppliers. Track bulk leads, custom quotes, closed orders, and repeat buyers.</p>
+          <div class="pb">
+            <button class="btn" onclick="demoOn('retail')">Try live demo</button>
+            <button class="btn o" onclick="startT('retail')">Start free trial</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mkt" id="pricing">
+      <div class="hd rv">
+        <h2>Pick a plan. 30 days free.</h2>
+        <p>Replace $500+/mo of scattered SaaS tools with one system. No charge for 30 days.</p>
+      </div>
+      <div class="bar">
+        <div class="seg" id="seg"></div>
+        <div class="sw">
+          <button id="tm" onclick="setB(0)">Monthly</button>
+          <button class="knob" id="kn" aria-label="Toggle yearly billing" onclick="setB(1-yr)"></button>
+          <button id="ty" onclick="setB(1)">Yearly</button>
+        </div>
+      </div>
+      <span class="yb" id="mol"></span>
+      <div class="grid" id="plans"></div>
+    </section>
+
+    <section class="mkt" id="about">
+      <div class="hd rv">
+        <h2>We build CRMs that fit the way you actually sell</h2>
+        <p>Small teams told us the same story: leads buried in WhatsApp chats, forgotten follow-ups, and bloated CRMs nobody updates. Revenue combines spreadsheet speed with automated follow-up radar.</p>
+      </div>
+      <div class="grid">
+        <div class="card rv">
+          <h3>Zero Learning Curve</h3>
+          <p>Edit cells inline just like Excel or Airtable, or drag cards across your pipeline in seconds.</p>
+        </div>
+        <div class="card rv">
+          <h3>WhatsApp-First Outreach</h3>
+          <p>Launch pre-filled follow-up messages on WhatsApp or Email in one click and reset lead silence timers automatically.</p>
+        </div>
+        <div class="card rv">
+          <h3>Built for Revenue Teams</h3>
+          <p>Automatic commission math and rep leaderboards keep every closer focused on revenue.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mkt" id="faq">
+      <div class="hd rv"><h2>Questions we hear a lot</h2></div>
+      <details><summary>Do I need a card for the free trial?</summary><p>No. Your 30 days start immediately when you sign up or launch a demo. You add a card only when you choose a paid plan.</p></details>
+      <details><summary>Can I import my existing Excel or CSV lead sheets?</summary><p>Yes. Inside the Leads &amp; Contacts tab, drag and drop any .xlsx, .xls, or .csv file to populate your pipeline instantly—and export back to Excel anytime.</p></details>
+      <details><summary>How do the 48h and 72h silence alerts work?</summary><p>Any active lead untouched for 48+ hours highlights yellow, and 72+ hours highlights red in both your table and Follow-Up Queue. Clicking WA or Mail resets the timer to 0h.</p></details>
+    </section>
+
+    <section class="mkt" id="contact">
+      <div class="hd rv"><h2>Talk to us</h2><p>We reply within one business day.</p></div>
+      <form class="fm" id="cf" novalidate>
+        <label for="cn">Name</label><input id="cn" />
+        <label for="ce">Email</label><input id="ce" type="email" />
+        <label for="cm">Message</label><textarea id="cm" rows="4"></textarea>
+        <div class="err" id="cerr"></div>
+        <button class="btn" type="button" onclick="sendC()">Send message</button>
+      </form>
+    </section>
+
+    <footer>
+      <div class="logo"><span class="logo-mark">R</span>Revenue<b>.</b></div>
+      <p>CRM software for every kind of business.</p>
+      <div class="fl">
+        <a href="#product">Product</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <p>© 2026 Revenue. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       CRM APPLICATION WORKSPACE
+       ======================================================================== -->
+  <div id="app">
+    <aside id="sb">
+      <div>
+        <div class="logo"><span class="logo-mark">R</span>Revenue<b>.</b></div>
+        <div class="sb-nav" id="sbNav"></div>
+      </div>
+      <div class="sb-footer">
+        <div class="summary-line"><span>Active Pipeline</span><strong class="mono" id="kpiPipeline">$0</strong></div>
+        <div class="summary-line"><span>Closed Won</span><strong class="mono" id="kpiWon">$0</strong></div>
+        <div class="summary-line"><span>Commission</span><strong class="mono" id="kpiCommission">$0</strong></div>
+        <div class="summary-line"><span>Total Records</span><strong class="mono" id="kpiTotal">0</strong></div>
+      </div>
+    </aside>
+
+    <div id="main">
+      <div id="top">
+        <button class="btn o sm" id="toggleSbBtn" onclick="toggleSidebar()">Hide Sidebar</button>
+        <span class="pill-status" id="pill"></span>
+        <button class="btn sm" onclick="openLeadModal()">+ Add Lead</button>
+        <button class="btn o sm" onclick="closeApp()">Website</button>
+        <button class="btn o sm" onclick="logout()">Log out</button>
+      </div>
+      <div id="mn"></div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="ov" id="auth">
+    <div class="mod">
+      <button class="x" onclick="cl('auth')" aria-label="Close">×</button>
+      <h3 id="at"></h3>
+      <div class="tabs">
+        <button id="tu" onclick="openAuth('up',afterAuth)">Sign up</button>
+        <button id="ti" onclick="openAuth('in',afterAuth)">Log in</button>
+      </div>
+      <button class="g" onclick="gauth()">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span id="gt"></span>
+      </button>
+      <div id="avw">
+        <label for="av">Choose your CRM workspace</label>
+        <select id="av">
+          <option value="estate">Revenue Estate (Real Estate &amp; Agencies)</option>
+          <option value="health">Revenue Health (Clinics &amp; Medical)</option>
+          <option value="retail">Revenue Retail (Shops &amp; B2B Wholesale)</option>
+        </select>
+      </div>
+      <label for="ae">Email</label><input id="ae" type="email" placeholder="you@company.com" />
+      <label for="ap">Password</label><input id="ap" type="password" placeholder="Min. 8 characters" />
+      <div class="err" id="aerr"></div>
+      <button class="btn" style="width:100%;padding:12px" id="ab" onclick="doAuth()"></button>
+      <p class="note">Accounts and CRM data persist automatically in your browser.</p>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div class="ov" id="pay">
+    <div class="mod w">
+      <button class="x" onclick="cl('pay')" aria-label="Close">×</button>
+      <h3 style="margin-bottom:12px">Complete your subscription</h3>
+      <div class="pay">
+        <div>
+          <p class="note" id="ps" style="margin:0"></p>
+          <div class="cc">
+            <div class="cci" id="cci">
+              <div class="cf">
+                <span class="bd" id="cbd"></span>
+                <div class="n" id="pn">•••• •••• •••• ••••</div>
+                <div class="m"><span id="pnm">YOUR NAME</span><span id="pex">MM/YY</span></div>
+              </div>
+              <div class="cb"><div class="sk"></div><div class="sg" id="pcv">•••</div></div>
+            </div>
+          </div>
+          <div class="chips"><span>VISA</span><span>Mastercard</span><span>Amex</span><span>Discover</span></div>
+          <p class="note">Test card: 4242 4242 4242 4242, any future date, any CVV.</p>
+        </div>
+        <form novalidate>
+          <label for="cname">Name on card</label><input id="cname" autocomplete="cc-name" />
+          <label for="cnum">Card number <span class="brand" id="br"></span></label><input id="cnum" inputmode="numeric" placeholder="1234 5678 9012 3456" />
+          <div class="row">
+            <div><label for="cex">Expiry date</label><input id="cex" placeholder="MM/YY" inputmode="numeric" /></div>
+            <div><label for="ccv">CVV</label><input id="ccv" inputmode="numeric" placeholder="123" /></div>
+          </div>
+          <div class="err" id="perr"></div>
+          <button class="btn" type="button" style="width:100%;padding:12px;margin-top:8px" id="go" onclick="doPay()"></button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / FULL EDIT LEAD MODAL -->
+  <div class="ov" id="leadModal">
+    <div class="mod" style="max-width:540px">
+      <button class="x" onclick="cl('leadModal')" aria-label="Close">×</button>
+      <h3 id="modalTitle" style="margin-bottom:8px">Add New Lead</h3>
+      <form onsubmit="saveLeadFromModal(event)">
+        <input type="hidden" id="editLeadId" />
+        <label for="mName">Contact / Business Name</label>
+        <input required id="mName" type="text" placeholder="e.g. Bilal Khan (Apex Real Estate)" />
+        <div class="form-row-2">
+          <div><label for="mPhone">Phone / WhatsApp</label><input id="mPhone" type="text" placeholder="923001234567" /></div>
+          <div><label for="mEmail">Email</label><input id="mEmail" type="email" placeholder="lead@business.com" /></div>
+        </div>
+        <div class="form-row-2">
+          <div><label for="mOwner">Owner (Team Member)</label><input id="mOwner" type="text" placeholder="e.g. Mohriz, Haris" /></div>
+          <div><label for="mSource">Lead Source</label><input id="mSource" type="text" placeholder="e.g. LinkedIn, Instagram" /></div>
+        </div>
+        <div class="form-row-3">
+          <div><label for="mStage">Stage</label><select id="mStage"></select></div>
+          <div><label for="mValue">Deal Value ($)</label><input id="mValue" type="number" step="0.01" value="450" /></div>
+          <div><label for="mComm">Commission (%)</label><input id="mComm" type="number" step="0.1" value="15" /></div>
+        </div>
+        <div class="form-row-2">
+          <div><label for="mSilent">Silent Hours</label><input id="mSilent" type="number" min="0" value="0" /></div>
+          <div><label for="mNext">Next Step / Note</label><input id="mNext" type="text" placeholder="e.g. Send proposal" /></div>
+        </div>
+        <div id="customFieldsContainer" class="form-row-2"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="btn o" onclick="cl('leadModal')">Cancel</button>
+          <button type="submit" class="btn">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="t"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
