@@ -5,9 +5,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const escAttr = s => String(s ?? '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 
 const P = [
-  { n: 'Starter', m: 29, f: ['1 user', '500 contacts', 'Excel/CSV sync', '48h/72h silence alerts'] },
+  { n: 'Starter', m: 20, f: ['1 user', '500 contacts', 'Excel/CSV sync', '48h/72h silence alerts'] },
   { n: 'Growth', m: 79, pop: 1, f: ['5 users', 'Unlimited contacts', '1-click WhatsApp nudges', 'Team commission ledger'] },
-  { n: 'Scale', m: 149, f: ['15 users', 'Custom fields & pipelines', 'Priority onboarding', 'Dedicated support'] }
+  { n: 'Scale', m: 100, f: ['15 users', 'Custom fields & pipelines', 'Priority onboarding', 'Dedicated support'] }
 ];
 
 let MEM = {};
@@ -337,13 +337,27 @@ function doAuth() {
   signed(e);
 }
 
+// Paste your Google OAuth Client ID here (Google Cloud Console > APIs & Services > Credentials > OAuth client ID > Web application)
+const GOOGLE_CLIENT_ID = 'PASTE_YOUR_CLIENT_ID_HERE.apps.googleusercontent.com';
 function gauth() {
-  const e = 'founder@revenue.crm';
-  if (!DB.u[e]) {
-    curV = $('av').value;
-    mkUser(e, 'google-demo');
-  }
-  signed(e);
+  const er = $('aerr');
+  if (/PASTE_YOUR/.test(GOOGLE_CLIENT_ID)) return er.textContent = 'Google sign-in is not set up yet. Add your Google Client ID in the site code.';
+  if (!window.google || !google.accounts) return er.textContent = 'Google is still loading. Try again in a moment.';
+  google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: 'openid email profile',
+    callback: async t => {
+      if (!t.access_token) return er.textContent = 'Google sign-in was cancelled.';
+      try {
+        const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + t.access_token } });
+        const g = await r.json(), e = String(g.email || '').toLowerCase();
+        if (!e) throw new Error('no email');
+        if (!DB.u[e]) { curV = $('av').value; mkUser(e, 'google:' + g.sub); }
+        DB.u[e].name = g.name || ''; DB.u[e].pic = g.picture || ''; DB.u[e].google = 1;
+        signed(e);
+      } catch (x) { er.textContent = 'Could not read your Google account. Please try again.'; }
+    }
+  }).requestAccessToken();
 }
 
 function logout() {
@@ -608,11 +622,9 @@ const VIEWS = {
     <p class="mu">Click any cell to edit inline like Excel. Rows auto-color by silence: <strong>Green</strong> (&lt;48h), <strong>Yellow</strong> (48h+), <strong>Red</strong> (72h+).</p>
     <div class="airtable-shell">
       <div class="airtable-top">
-        <div class="dropzone" id="dropzone" onclick="$('fileInput').click()">
-          Import Excel / CSV (.xlsx, .xls, .csv) — <strong>Click or drag file here</strong>
-          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
-        </div>
         <div class="grid-tools">
+          <button class="btn o sm" onclick="$('fileInput').click()">Import Excel</button>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
           <button class="btn o sm" onclick="addCustomColumn()">+ Add Column</button>
           <button class="btn o sm" onclick="exportToExcel()">Export Excel (.xlsx)</button>
           ${demo ? `<button class="btn o sm" onclick="resetDemoData()">Reset Sample Data</button>` : ''}
@@ -955,12 +967,9 @@ function exportToExcel() {
 }
 
 function bindDropzone() {
-  const dz = $('dropzone'), fi = $('fileInput');
-  if (!dz || !fi) return;
-  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
-  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
-  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); parseSheet(e.dataTransfer.files[0]); });
-  fi.addEventListener('change', e => parseSheet(e.target.files[0]));
+  const fi = $('fileInput');
+  if (!fi) return;
+  fi.addEventListener('change', e => { parseSheet(e.target.files[0]); e.target.value = ''; });
 }
 
 function parseSheet(file) {
