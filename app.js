@@ -338,7 +338,7 @@ function doAuth() {
 }
 
 // Paste your Google OAuth Client ID here (Google Cloud Console > APIs & Services > Credentials > OAuth client ID > Web application)
-const GOOGLE_CLIENT_ID = 'PASTE_YOUR_CLIENT_ID_HERE.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '810989749805-qg5tddcmc24ieje0suvf3c4q8tn0519v.apps.googleusercontent.com';
 function gauth() {
   const er = $('aerr');
   if (/PASTE_YOUR/.test(GOOGLE_CLIENT_ID)) return er.textContent = 'Google sign-in is not set up yet. Add your Google Client ID in the site code.';
