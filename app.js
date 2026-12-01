@@ -337,11 +337,11 @@ function doAuth() {
   signed(e);
 }
 
-// Paste your Google OAuth Client ID here (Google Cloud Console > APIs & Services > Credentials > OAuth client ID > Web application)
+// Google OAuth Client ID (public, safe to keep here). Never put the client secret in this file.
 const GOOGLE_CLIENT_ID = '810989749805-qg5tddcmc24ieje0suvf3c4q8tn0519v.apps.googleusercontent.com';
 function gauth() {
   const er = $('aerr');
-  if (/PASTE_YOUR/.test(GOOGLE_CLIENT_ID)) return er.textContent = 'Google sign-in is not set up yet. Add your Google Client ID in the site code.';
+  if (!GOOGLE_CLIENT_ID || /PASTE_YOUR/.test(GOOGLE_CLIENT_ID)) return er.textContent = 'Google sign-in is not set up yet. Add your Google Client ID in the site code.';
   if (!window.google || !google.accounts) return er.textContent = 'Google is still loading. Try again in a moment.';
   google.accounts.oauth2.initTokenClient({
     client_id: GOOGLE_CLIENT_ID,
