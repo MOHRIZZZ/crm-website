@@ -277,7 +277,7 @@ function renderPricing(chg) {
   m.className = 'yb' + (yr ? ' on' : '');
   m.textContent = yr ? 'You get 2 months free with yearly billing' : 'Switch to yearly and get 2 months free';
   if (chg) m.classList.add('pop');
-  $('ps').textContent = `${P[sel].n} plan: $${price(P[sel])}/month after your 30-day free trial.`;
+  $('ps').textContent = `${P[sel].n} plan: $${price(P[sel])}/month after your 7-day free trial.`;
   $('go').textContent = `Start free trial with ${P[sel].n}`;
   $('tm').className = yr ? '' : 'a';
   $('ty').className = yr ? 'a' : '';
@@ -305,14 +305,14 @@ function signed(e) {
   navSet();
   if (afterAuth) showPay();
   else {
-    toast('Welcome! Your 30-day trial workspace is ready.');
+    toast('Welcome! Your 7-day trial workspace is ready.');
     openApp('leads');
   }
 }
 
 function mkUser(e, pw) {
   setV(curV);
-  DB.u[e] = { pw: btoa(unescape(encodeURIComponent(pw))), te: Date.now() + 30 * 864e5, plan: null, yr: 0, v: curV };
+  DB.u[e] = { pw: btoa(unescape(encodeURIComponent(pw))), te: Date.now() + 7 * 864e5, plan: null, yr: 0, v: curV };
   DB.d[e] = seed();
 }
 
@@ -548,7 +548,7 @@ function go(v) {
 
 const VIEWS = {
   lock: () => `
-    <h2>Your 30-day free trial has ended</h2>
+    <h2>Your 7-day free trial has ended</h2>
     <p class="mu">Choose a plan to keep using Revenue. All your leads and records are safe.</p>
     <button class="btn" onclick="goPricing()">Choose a plan</button>`,
 
@@ -765,8 +765,8 @@ const VIEWS = {
       return `
         <h2>Billing &amp; Plan</h2>
         <div class="cd" style="max-width:520px">
-          <p style="margin-bottom:14px">You are currently exploring live demo mode. Create a free account to save your data permanently for 30 days.</p>
-          <button class="btn" onclick="closeApp();openAuth('up')">Start 30-day free trial</button>
+          <p style="margin-bottom:14px">You are currently exploring live demo mode. Create a free account to save your data permanently for 7 days.</p>
+          <button class="btn" onclick="closeApp();openAuth('up')">Start 7-day free trial</button>
         </div>`;
     }
     const u = U();
@@ -774,7 +774,7 @@ const VIEWS = {
       <h2>Billing &amp; Plan</h2>
       <p class="mu">Signed in as ${esc(DB.s)}</p>
       <div class="cd" style="max-width:520px">
-        <h4>${u.plan ? u.plan + ' Plan' : '30-Day Free Trial'}</h4>
+        <h4>${u.plan ? u.plan + ' Plan' : '7-Day Free Trial'}</h4>
         <p class="mu">${u.plan
           ? `Your trial ends ${new Date(u.te).toLocaleDateString()}, then $${pr(u.plan, u.yr)}/month${u.yr ? ', billed yearly' : ''}.`
           : `${dl()} days remaining in your free trial. No credit card required.`}</p>
