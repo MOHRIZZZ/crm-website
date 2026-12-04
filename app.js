@@ -6,7 +6,8 @@ const escAttr = s => String(s ?? '').replace(/'/g, '&#39;').replace(/"/g, '&quot
 
 // ===== YOUR SETTINGS (edit these 3 lines) =====
 const APP_URL = 'https://apprevenecrm.vercel.app/';            // where your CRM app is deployed
-const CONTACT_EMAIL = 'hello@yourdomain.com';             // where "buy" requests are sent
+const WHATSAPP_NUMBER = '923303693636';                                // your WhatsApp with country code, no plus, e.g. '923001234567'
+const CONTACT_EMAIL = 'rizzmoh96@gmail.com';             // where "buy" requests are sent
 const PAY_LINKS = { Starter: '', Growth: '', Scale: '' }; // paste a payment link per plan, or leave '' to use email
 const P = [
   { n: 'Starter', m: 20, f: ['1 user', '500 contacts', 'Excel/CSV sync', '48h/72h silence alerts'] },
@@ -345,8 +346,38 @@ function buy(i) {
   renderPricing();
   const p = P[i], link = PAY_LINKS[p.n];
   if (link) { window.open(link, '_blank', 'noopener'); return; }
-  location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Revenue ' + p.n + ' plan') +
-    '&body=' + encodeURIComponent('Hi, I want the ' + p.n + ' plan ($' + price(p) + '/month). Please send me the payment link.');
+  const msg = 'Hi, I want the ' + p.n + ' plan ($' + price(p) + '/month' + (yr ? ', billed yearly' : '') + '). Please send me the payment details.';
+  const subj = 'Revenue ' + p.n + ' plan';
+  const wa = WHATSAPP_NUMBER ? 'https://wa.me/' + WHATSAPP_NUMBER.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg) : '';
+  const gm = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(CONTACT_EMAIL) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(msg);
+  const mt = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(msg);
+  buyBox(p, msg, wa, gm, mt);
+}
+
+function buyBox(p, msg, wa, gm, mt) {
+  const old = document.getElementById('buybox');
+  if (old) old.remove();
+  const o = document.createElement('div');
+  o.id = 'buybox';
+  o.setAttribute('role', 'dialog');
+  o.setAttribute('aria-modal', 'true');
+  o.setAttribute('aria-label', 'Get the ' + p.n + ' plan');
+  o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  const b = 'text-align:center;justify-content:center;text-decoration:none';
+  o.innerHTML = `<div style="background:#fff;color:#0b2a3b;border-radius:16px;max-width:440px;width:100%;max-height:100%;overflow:auto;padding:24px">
+    <h3 style="margin:0 0 6px;font-size:20px">Get the ${esc(p.n)} plan</h3>
+    <p style="margin:0 0 14px;color:#486370">$${price(p)}/month. Send us a message. We reply with payment details, and switch your account on once you have paid.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${wa ? `<a class="btn" style="${b}" target="_blank" rel="noopener" href="${escAttr(wa)}">Message us on WhatsApp</a>` : ''}
+      <a class="btn" style="${b}" target="_blank" rel="noopener" href="${escAttr(gm)}">Email us with Gmail</a>
+      <a class="btn o" style="${b}" href="${escAttr(mt)}">Open my email app</a>
+    </div>
+    <p style="margin:14px 0 6px;font-size:13px;color:#486370">Or copy this message and send it to <b>${esc(CONTACT_EMAIL)}</b>:</p>
+    <textarea readonly style="width:100%;min-height:76px;border:1px solid #cfe3dd;border-radius:8px;padding:8px;font:inherit;color:inherit">${esc(msg)}</textarea>
+    <button class="btn o" style="margin-top:12px;width:100%;justify-content:center" onclick="document.getElementById('buybox').remove()">Close</button>
+  </div>`;
+  o.addEventListener('click', e => { if (e.target === o) o.remove(); });
+  document.body.appendChild(o);
 }
 
 const brand = n => /^4/.test(n) ? 'Visa' : /^(5[1-5]|2[2-7])/.test(n) ? 'Mastercard' : /^3[47]/.test(n) ? 'Amex' : /^6(011|5)/.test(n) ? 'Discover' : '';
