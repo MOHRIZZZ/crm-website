@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const escAttr = s => String(s ?? '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 
 // ===== YOUR SETTINGS (edit these 3 lines) =====
-const APP_URL = 'https://YOUR-APP.vercel.app';            // where your CRM app is deployed
+const APP_URL = 'https://apprevenecrm.vercel.app/';            // where your CRM app is deployed
 const CONTACT_EMAIL = 'hello@yourdomain.com';             // where "buy" requests are sent
 const PAY_LINKS = { Starter: '', Growth: '', Scale: '' }; // paste a payment link per plan, or leave '' to use email
 const P = [
