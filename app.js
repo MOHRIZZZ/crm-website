@@ -10,9 +10,9 @@ const WHATSAPP_NUMBER = '923303693636';                                // your W
 const CONTACT_EMAIL = 'rizzmoh96@gmail.com';             // where "buy" requests are sent
 const PAY_LINKS = { Starter: '', Growth: '', Scale: '' }; // paste a payment link per plan, or leave '' to use email
 const P = [
-  { n: 'Starter', m: 20, f: ['1 user', '500 contacts', 'Excel/CSV sync', '48h/72h silence alerts'] },
-  { n: 'Growth', m: 79, pop: 1, f: ['5 users', 'Unlimited contacts', '1-click WhatsApp nudges', 'Team commission ledger'] },
-  { n: 'Scale', m: 100, f: ['15 users', 'Custom fields & pipelines', 'Priority onboarding', 'Dedicated support'] }
+  { n: 'Starter', m: 12, f: ['1 user', '500 contacts', 'Excel/CSV sync', '48h/72h silence alerts'] },
+  { n: 'Growth', m: 49, pop: 1, f: ['5 users', 'Unlimited contacts', '1-click WhatsApp nudges', 'Team commission ledger'] },
+  { n: 'Scale', m: 99, f: ['15 users', 'Custom columns', 'Priority onboarding', 'Dedicated support'] }
 ];
 
 let MEM = {};
