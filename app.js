@@ -370,7 +370,6 @@ function buyBox(p, msg, wa, gm, mt) {
     <div style="display:flex;flex-direction:column;gap:10px">
       ${wa ? `<a class="btn" style="${b}" target="_blank" rel="noopener" href="${escAttr(wa)}">Message us on WhatsApp</a>` : ''}
       <a class="btn" style="${b}" target="_blank" rel="noopener" href="${escAttr(gm)}">Email us with Gmail</a>
-      <a class="btn o" style="${b}" href="${escAttr(mt)}">Open my email app</a>
     </div>
     <p style="margin:14px 0 6px;font-size:13px;color:#486370">Or copy this message and send it to <b>${esc(CONTACT_EMAIL)}</b>:</p>
     <textarea readonly style="width:100%;min-height:76px;border:1px solid #cfe3dd;border-radius:8px;padding:8px;font:inherit;color:inherit">${esc(msg)}</textarea>
