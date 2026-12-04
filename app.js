@@ -4,6 +4,10 @@ const rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const escAttr = s => String(s ?? '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 
+// ===== YOUR SETTINGS (edit these 3 lines) =====
+const APP_URL = 'https://YOUR-APP.vercel.app';            // where your CRM app is deployed
+const CONTACT_EMAIL = 'hello@yourdomain.com';             // where "buy" requests are sent
+const PAY_LINKS = { Starter: '', Growth: '', Scale: '' }; // paste a payment link per plan, or leave '' to use email
 const P = [
   { n: 'Starter', m: 20, f: ['1 user', '500 contacts', 'Excel/CSV sync', '48h/72h silence alerts'] },
   { n: 'Growth', m: 79, pop: 1, f: ['5 users', 'Unlimited contacts', '1-click WhatsApp nudges', 'Team commission ledger'] },
@@ -283,24 +287,13 @@ function setB(y) { if (y != yr) { yr = y; renderPricing(1); if (y) burst($('kn')
 renderPricing();
 
 function navSet() {
-  $('na').innerHTML = DB.s
-    ? `<button class="btn" onclick="openApp('leads')">Open Workspace</button><button class="btn o" onclick="logout()">Log out</button>`
-    : `<button class="btn o" onclick="openAuth('in')">Log in</button><button class="btn" onclick="openAuth('up')">Start free trial</button>`;
+  $('na').innerHTML = `<button class="btn o" onclick="openAuth('in')">Log in</button><button class="btn" onclick="openAuth('up')">Start free trial</button>`;
 }
 navSet();
 
 function openAuth(m, pay) {
-  mode = m;
-  afterAuth = pay;
-  $('auth').classList.add('s');
-  $('tu').className = m == 'up' ? 'a' : '';
-  $('ti').className = m == 'in' ? 'a' : '';
-  $('at').textContent = m == 'up' ? 'Start your 30-day free trial' : 'Welcome back';
-  $('ab').textContent = m == 'up' ? 'Create account' : 'Log in';
-  $('gt').textContent = m == 'up' ? 'Sign up with Google' : 'Sign in with Google';
-  $('aerr').textContent = '';
-  $('av').value = curV;
-  $('avw').style.display = m == 'up' ? '' : 'none';
+  // Accounts and logins now live in the app. Everyone signs in or starts their free trial there.
+  location.href = APP_URL;
 }
 
 function signed(e) {
@@ -337,28 +330,6 @@ function doAuth() {
   signed(e);
 }
 
-// Google OAuth Client ID (public, safe to keep here). Never put the client secret in this file.
-const GOOGLE_CLIENT_ID = '810989749805-qg5tddcmc24ieje0suvf3c4q8tn0519v.apps.googleusercontent.com';
-function gauth() {
-  const er = $('aerr');
-  if (!GOOGLE_CLIENT_ID || /PASTE_YOUR/.test(GOOGLE_CLIENT_ID)) return er.textContent = 'Google sign-in is not set up yet. Add your Google Client ID in the site code.';
-  if (!window.google || !google.accounts) return er.textContent = 'Google is still loading. Try again in a moment.';
-  google.accounts.oauth2.initTokenClient({
-    client_id: GOOGLE_CLIENT_ID,
-    scope: 'openid email profile',
-    callback: async t => {
-      if (!t.access_token) return er.textContent = 'Google sign-in was cancelled.';
-      try {
-        const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + t.access_token } });
-        const g = await r.json(), e = String(g.email || '').toLowerCase();
-        if (!e) throw new Error('no email');
-        if (!DB.u[e]) { curV = $('av').value; mkUser(e, 'google:' + g.sub); }
-        DB.u[e].name = g.name || ''; DB.u[e].pic = g.picture || ''; DB.u[e].google = 1;
-        signed(e);
-      } catch (x) { er.textContent = 'Could not read your Google account. Please try again.'; }
-    }
-  }).requestAccessToken();
-}
 
 function logout() {
   DB.s = null;
@@ -372,8 +343,10 @@ function logout() {
 function buy(i) {
   sel = i;
   renderPricing();
-  if (DB.s) showPay();
-  else { afterAuth = 1; openAuth('up', 1); }
+  const p = P[i], link = PAY_LINKS[p.n];
+  if (link) { window.open(link, '_blank', 'noopener'); return; }
+  location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Revenue ' + p.n + ' plan') +
+    '&body=' + encodeURIComponent('Hi, I want the ' + p.n + ' plan ($' + price(p) + '/month). Please send me the payment link.');
 }
 
 const brand = n => /^4/.test(n) ? 'Visa' : /^(5[1-5]|2[2-7])/.test(n) ? 'Mastercard' : /^3[47]/.test(n) ? 'Amex' : /^6(011|5)/.test(n) ? 'Discover' : '';
